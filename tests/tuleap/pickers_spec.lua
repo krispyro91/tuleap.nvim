@@ -227,6 +227,50 @@ describe("pickers.milestone_content", function()
   end)
 end)
 
+describe("pickers.tracker_presets", function()
+  local trackers = require("tuleap.api.trackers")
+  local original_resolve
+
+  before_each(function()
+    original_resolve = trackers.resolve
+    trackers.resolve = function(key, cb)
+      if key == "issue" then
+        return cb(nil, 7)
+      end
+      cb("no tracker matching " .. key)
+    end
+  end)
+
+  after_each(function()
+    trackers.resolve = original_resolve
+    require("tuleap.config").options.picker.issue_epic_sprint = false
+  end)
+
+  ---@return table<integer, tuleap.PickerOpts>
+  local function presets()
+    local result
+    pickers.tracker_presets(function(list)
+      result = list
+    end)
+    return result
+  end
+
+  it("gives the issue tracker the issue picker's options, by tracker id", function()
+    assert.same({ [7] = pickers.tracker_preset("issue") }, presets())
+    assert.same({ sprint = true, epic = true }, presets()[7].hide)
+  end)
+
+  it("keeps the sprint column when issue_epic_sprint is on", function()
+    require("tuleap.config").options.picker.issue_epic_sprint = true
+    assert.same({ sprint = false, epic = true }, presets()[7].hide)
+    assert.same({ sprint = false, epic = true }, pickers.tracker_preset("epic").hide)
+  end)
+
+  it("has no preset for other trackers", function()
+    assert.is_nil(pickers.tracker_preset("story"))
+  end)
+end)
+
 describe("pickers.milestone_entry", function()
   it("shows the period with the year, searchable too", function()
     local entry = pickers.milestone_entry({
