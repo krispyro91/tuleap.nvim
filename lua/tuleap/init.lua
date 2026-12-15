@@ -48,20 +48,19 @@ end
 --- Telescope picker over the "issue" tracker.
 ---@param opts tuleap.PickerOpts?
 M.issues = guarded(function(opts)
-  require("tuleap.pickers").artifacts(vim.tbl_extend("keep", opts or {}, {
-    kind = "issue",
-    hide = { sprint = true, epic = true },
-  }))
+  local pickers = require("tuleap.pickers")
+  pickers.artifacts(
+    vim.tbl_extend("keep", opts or {}, { kind = "issue" }, pickers.tracker_preset("issue"))
+  )
 end)
 
 --- Telescope picker over the "epic" tracker.
 ---@param opts tuleap.PickerOpts?
 M.epics = guarded(function(opts)
-  require("tuleap.pickers").artifacts(vim.tbl_extend("keep", opts or {}, {
-    kind = "epic",
-    by_status = true,
-    hide = { sprint = true, epic = true },
-  }))
+  local pickers = require("tuleap.pickers")
+  pickers.artifacts(
+    vim.tbl_extend("keep", opts or {}, { kind = "epic" }, pickers.tracker_preset("epic"))
+  )
 end)
 
 --- Telescope picker over the "story" tracker.

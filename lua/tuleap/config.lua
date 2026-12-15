@@ -190,6 +190,9 @@ local defaults = {
     --- Show the sprint and epic each artifact belongs to, in the rows and the
     --- preview. Costs one request per distinct epic of the list.
     show_parents = true,
+    --- Keep the sprint column in the issue and epic pickers, also when they
+    --- are opened from the tracker picker. Needs `show_parents`.
+    issue_epic_sprint = false,
     --- Order of the "my artifacts" picker, first next to the prompt: statuses
     --- containing each word, case and spaces ignored. Other open statuses go
     --- before the first done word ("done", "cancel", ...), other done ones last.

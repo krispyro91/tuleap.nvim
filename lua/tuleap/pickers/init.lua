@@ -1029,6 +1029,44 @@ function M.projects(cb)
   end)
 end
 
+--- Configured trackers that have their own picker.
+local PRESET_KEYS = { "epic", "issue" }
+
+--- Picker options of a configured tracker that has its own picker, so a
+--- tracker opened from |tuleap.pickers.trackers| looks the same as there.
+---@param key string
+---@return tuleap.PickerOpts?
+function M.tracker_preset(key)
+  if not vim.tbl_contains(PRESET_KEYS, key) then
+    return nil
+  end
+  return {
+    hide = { sprint = not config.options.picker.issue_epic_sprint, epic = true },
+    by_status = key == "epic" or nil,
+  }
+end
+
+--- The preset of each configured tracker that resolves, keyed by tracker id.
+--- A key that does not resolve is skipped: it only loses its preset.
+---@param cb fun(presets: table<integer, tuleap.PickerOpts>)
+function M.tracker_presets(cb)
+  local keys = PRESET_KEYS
+  local presets = {}
+  local function step(i)
+    local key = keys[i]
+    if not key then
+      return cb(presets)
+    end
+    trackers.resolve(key, function(err, tracker_id)
+      if not err and tracker_id then
+        presets[tracker_id] = M.tracker_preset(key)
+      end
+      step(i + 1)
+    end)
+  end
+  step(1)
+end
+
 --- Pick a tracker of the current project, then list its artifacts.
 function M.trackers()
   local ts = telescope()
@@ -1051,32 +1089,37 @@ function M.trackers()
       if not list or #list == 0 then
         return log.warn("No tracker in this project")
       end
-      ts.pickers
-        .new(picker_opts(), {
-          prompt_title = "Tuleap trackers",
-          finder = ts.finders.new_table({
-            results = list,
-            entry_maker = function(tracker)
-              return {
-                value = tracker,
-                ordinal = ("%s %s"):format(tracker.item_name or "", tracker.label or ""),
-                display = ("%-16s %s"):format(tracker.item_name or "", tracker.label or ""),
-              }
+      M.tracker_presets(function(presets)
+        ts.pickers
+          .new(picker_opts(), {
+            prompt_title = "Tuleap trackers",
+            finder = ts.finders.new_table({
+              results = list,
+              entry_maker = function(tracker)
+                return {
+                  value = tracker,
+                  ordinal = ("%s %s"):format(tracker.item_name or "", tracker.label or ""),
+                  display = ("%-16s %s"):format(tracker.item_name or "", tracker.label or ""),
+                }
+              end,
+            }),
+            sorter = ts.conf.generic_sorter({}),
+            attach_mappings = function(prompt_bufnr)
+              ts.actions.select_default:replace(function()
+                local entry = ts.state.get_selected_entry()
+                ts.actions.close(prompt_bufnr)
+                if entry then
+                  M.artifacts(vim.tbl_extend("force", {
+                    tracker_id = entry.value.id,
+                    title = entry.value.label,
+                  }, presets[entry.value.id] or {}))
+                end
+              end)
+              return true
             end,
-          }),
-          sorter = ts.conf.generic_sorter({}),
-          attach_mappings = function(prompt_bufnr)
-            ts.actions.select_default:replace(function()
-              local entry = ts.state.get_selected_entry()
-              ts.actions.close(prompt_bufnr)
-              if entry then
-                M.artifacts({ tracker_id = entry.value.id, title = entry.value.label })
-              end
-            end)
-            return true
-          end,
-        })
-        :find()
+          })
+          :find()
+      end)
     end)
   end)
 end

@@ -168,6 +168,11 @@ sprint. The issue, epic and "my artifacts" pickers show neither column, only
 their previews do. The epic picker lists open epics first, then planned ones,
 then done ones, newest first within each.
 
+                                            *tuleap-config-issue_epic_sprint*
+Set `picker.issue_epic_sprint = true` to keep the sprint column in the issue
+and epic pickers, also when they are opened from the tracker picker. It needs
+`picker.show_parents`.
+
                                             *tuleap-config-mine_status_order*
 "My artifacts" follows the workflow `picker.mine_status_order` lists, by
 default `{ "review", "progress", "todo", "done", "cancel" }`: statuses
@@ -288,7 +293,8 @@ Defaults: >lua
       },
 
       picker = { opts = {}, preview = true, show_id = true,
-                 show_parents = true, return_to_picker = true,
+                 show_parents = true, issue_epic_sprint = false,
+                 return_to_picker = true,
                  mine_status_order = { "review", "progress", "todo",
                                        "done", "cancel" } },
 

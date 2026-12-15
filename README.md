@@ -450,7 +450,9 @@ artifact view lists those references too, each with its title. Set
 
 A sprint's content picker has no sprint column, since every row is in that
 sprint. The issue, epic and "my artifacts" pickers show neither column; their
-previews still do. The epic picker lists open epics first, then planned ones,
+previews still do. Set `picker.issue_epic_sprint = true` to keep the sprint
+column in the issue and epic pickers, also when opened from the tracker
+picker. The epic picker lists open epics first, then planned ones,
 then done ones. "My artifacts" follows the workflow instead: In review, In
 progress, Todo, any other open status, Done, then Cancelled
 (`picker.mine_status_order`). The first row sits next to the prompt, at the
@@ -649,6 +651,7 @@ require("tuleap").setup({
   picker = {
     opts = {}, preview = true, show_id = true,
     show_parents = true,      -- sprint and epic columns in artifact pickers
+    issue_epic_sprint = false, -- sprint column in the issue and epic pickers
     -- "my artifacts" order, first next to the prompt
     mine_status_order = { "review", "progress", "todo", "done", "cancel" },
     return_to_picker = true,  -- closing a view opened from a picker reopens it
