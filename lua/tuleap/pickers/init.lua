@@ -1349,7 +1349,9 @@ end
 --- Artifacts planned inside a milestone.
 ---@param milestone_id integer
 ---@param label string? the milestone's name, read from Tuleap when not given
-function M.milestone_content(milestone_id, label)
+---@param opts {hide_epic: boolean?}? hide_epic leaves the epic column out too
+function M.milestone_content(milestone_id, label, opts)
+  opts = opts or {}
   ---@param name string
   local function open(name)
     milestones.content(milestone_id, function(err, list)
@@ -1365,7 +1367,7 @@ function M.milestone_content(milestone_id, label)
           milestones.content(milestone_id, cb)
         end,
         title = ("%s content"):format(name),
-        hide = { sprint = true },
+        hide = { sprint = true, epic = opts.hide_epic or nil },
       })
     end)
   end

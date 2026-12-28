@@ -204,9 +204,10 @@ describe("pickers.milestone_content", function()
   end)
 
   ---@param label string?
+  ---@param opts table?
   ---@return string? title
-  local function title_for(label)
-    pickers.milestone_content(556, label)
+  local function title_for(label, opts)
+    pickers.milestone_content(556, label, opts)
     vim.wait(2000, function()
       return opened ~= nil
     end, 5)
@@ -224,6 +225,11 @@ describe("pickers.milestone_content", function()
   it("leaves the sprint column out, every row being in that sprint", function()
     title_for("Sprint 43")
     assert.same({ sprint = true }, opened.hide)
+  end)
+
+  it("leaves the epic column out when asked, as the sprint view does", function()
+    title_for("Sprint 43", { hide_epic = true })
+    assert.same({ sprint = true, epic = true }, opened.hide)
   end)
 end)
 

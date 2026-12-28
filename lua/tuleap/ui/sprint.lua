@@ -294,7 +294,7 @@ function M.open(milestone_id, opts)
   win:map(keys.content, function()
     win:close()
     local label = state.milestone and state.milestone.label
-    require("tuleap.pickers").milestone_content(milestone_id, label)
+    require("tuleap.pickers").milestone_content(milestone_id, label, { hide_epic = true })
   end, "Sprint content")
   win:map(keys.open_browser, function()
     if state.milestone then
